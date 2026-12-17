@@ -1,0 +1,78 @@
+<main class="login-layout">
+  <section class="login-showcase" aria-label="Presentación de Aula">
+    <div class="login-brand">
+      <span class="login-brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 40 40" fill="none" width="29" height="29">
+          <path d="M7 15.5 20 8l13 7.5L20 23 7 15.5Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" />
+          <path d="M12 19v8c5 4.5 11 4.5 16 0v-8M33 16v10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+        </svg>
+      </span>
+      <span class="login-brand-text">aula<span>.</span><small>GESTIÓN ESCOLAR</small></span>
+    </div>
+
+    <div class="login-showcase-main">
+      <span class="login-badge"><span class="login-badge-dot"></span> PLATAFORMA EDUCATIVA</span>
+      <h1>Una mejor forma de <em>gestionar la educación.</em></h1>
+      <p>Una experiencia más clara, organizada y cercana para toda tu comunidad escolar.</p>
+      <div class="login-illustration" aria-hidden="true">
+        <div class="ill-orbit ill-orbit-one"></div><div class="ill-orbit ill-orbit-two"></div>
+        <div class="ill-card"><div class="ill-card-logo">A</div><div><strong>Todo en un lugar</strong><span>Gestión académica simplificada</span></div></div>
+        <div class="ill-mark">✦</div>
+      </div>
+    </div>
+    <p class="login-showcase-foot">Aula · Sistema de Gestión Escolar · {{ year }}</p>
+  </section>
+
+  <section class="login-form-side" aria-label="Acceso a la plataforma">
+    <div class="login-top-link"><a routerLink="/dashboard">← Volver al panel de demostración</a></div>
+    <div class="login-form-wrap">
+      <span class="login-welcome-icon" aria-hidden="true">✦</span>
+      <p class="login-overline">BIENVENIDO DE NUEVO</p>
+      <h2>Inicia sesión en Aula</h2>
+      <p class="login-subtitle">Ingresa tus credenciales institucionales para acceder a la plataforma.</p>
+
+      <div class="login-preview-notice" role="note">
+        <span aria-hidden="true">ⓘ</span>
+        <span><strong>Vista preliminar.</strong> Este formulario aún no está conectado a Spring Boot. No introduzcas contraseñas reales durante esta prueba.</span>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+        <div class="login-field">
+          <label for="login-email">Correo electrónico</label>
+          <input id="login-email" type="email" formControlName="email" autocomplete="username" spellcheck="false"
+                 placeholder="nombre@institucion.edu.pe" [attr.aria-invalid]="hasError('email')" [attr.aria-describedby]="hasError('email') ? 'email-error' : null" />
+          @if (hasError('email')) {
+            <small id="email-error" class="login-error">
+              @if (form.controls.email.hasError('required')) { Ingresa tu correo electrónico. }
+              @else { Escribe una dirección de correo válida. }
+            </small>
+          }
+        </div>
+
+        <div class="login-field">
+          <label for="login-password">Contraseña</label>
+          <div class="login-password-wrap">
+            <input id="login-password" [type]="showPassword() ? 'text' : 'password'" formControlName="password"
+                   autocomplete="current-password" placeholder="Introduce tu contraseña"
+                   [attr.aria-invalid]="hasError('password')" [attr.aria-describedby]="hasError('password') ? 'password-error' : null" />
+            <button type="button" class="login-show-password" (click)="togglePassword()"
+                    [attr.aria-label]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'">
+              {{ showPassword() ? 'Ocultar' : 'Mostrar' }}
+            </button>
+          </div>
+          @if (hasError('password')) {
+            <small id="password-error" class="login-error">Ingresa tu contraseña.</small>
+          }
+        </div>
+
+        <button type="submit" class="login-submit">Comprobar formulario <span aria-hidden="true">→</span></button>
+
+        @if (previewFeedback()) {
+          <p class="login-success" role="status">Formulario válido. La autenticación real con JWT se habilitará en el próximo commit.</p>
+        }
+      </form>
+      <p class="login-demo-note">¿Solo quieres explorar la interfaz? <a routerLink="/dashboard">Abrir panel de demostración</a></p>
+    </div>
+    <p class="login-form-foot">© {{ year }} Aula. Interfaz académica en desarrollo.</p>
+  </section>
+</main>

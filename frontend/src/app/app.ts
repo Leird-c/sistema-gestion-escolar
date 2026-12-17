@@ -41,6 +41,8 @@ export class App {
     { initialValue: this.router.url }
   );
 
+  readonly isLoginPage = computed(() => this.currentUrl().split(/[?#]/)[0] === '/login');
+
   readonly currentPage = computed(() => {
     const path = this.currentUrl().split(/[?#]/)[0];
     for (const group of this.navigationGroups) {

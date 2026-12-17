@@ -1,3 +1,6 @@
+@if (isLoginPage()) {
+  <router-outlet></router-outlet>
+} @else {
 <div class="app-shell">
   @if (sidebarOpen()) {
     <button class="sidebar-scrim" type="button" aria-label="Cerrar menú" (click)="closeSidebar()"></button>
@@ -50,6 +53,7 @@
       </div>
       <div class="topbar-right">
         <span class="preview-status"><span></span> Vista previa</span>
+        <a class="login-link" routerLink="/login">Iniciar sesión</a>
         <div class="topbar-avatar">AD</div>
       </div>
     </header>
@@ -57,3 +61,4 @@
     <router-outlet></router-outlet>
   </div>
 </div>
+}

@@ -1,8 +1,10 @@
 import { Routes } from '@angular/router';
 import { DashboardPage } from './pages/dashboard.page';
 import { ModulePage } from './pages/module.page';
+import { LoginPage } from './pages/login.page';
 
 export const routes: Routes = [
+  { path: 'login', title: 'Iniciar sesión | Aula', component: LoginPage },
   { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
   { path: 'dashboard', title: 'Panel general | Aula', component: DashboardPage },
   { path: 'estudiantes', title: 'Estudiantes | Aula', component: ModulePage, data: { title: 'Estudiantes', description: 'Consulta y administración de estudiantes.', icon: '◉' } },
