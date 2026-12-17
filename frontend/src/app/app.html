@@ -25,11 +25,12 @@
         <div class="nav-group">
           <p class="nav-group-title">{{ group.title }}</p>
           @for (item of group.items; track item.label) {
-            <div class="nav-entry" [class.nav-entry-active]="item.active">
+            <a class="nav-entry" [routerLink]="item.path" routerLinkActive="nav-entry-active"
+               [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page" (click)="closeSidebar()">
               <span class="nav-icon" aria-hidden="true">{{ item.icon }}</span>
               <span>{{ item.label }}</span>
-              @if (item.active) { <span class="active-indicator" aria-hidden="true"></span> }
-            </div>
+              <span class="active-indicator" aria-hidden="true"></span>
+            </a>
           }
         </div>
       }
@@ -45,7 +46,7 @@
     <header class="topbar">
       <div class="topbar-left">
         <button type="button" class="menu-toggle" aria-label="Abrir menú" (click)="toggleSidebar()">☰</button>
-        <span class="breadcrumb-root">Sistema escolar</span><span class="breadcrumb-divider">/</span><strong>Panel general</strong>
+        <span class="breadcrumb-root">Sistema escolar</span><span class="breadcrumb-divider">/</span><strong>{{ currentPage() }}</strong>
       </div>
       <div class="topbar-right">
         <span class="preview-status"><span></span> Vista previa</span>
@@ -53,64 +54,6 @@
       </div>
     </header>
 
-    <main class="dashboard">
-      <div class="page-heading">
-        <div><p class="eyebrow">ADMINISTRACIÓN ACADÉMICA</p><h1>Panel general</h1><p class="page-subtitle">Toda tu institución educativa, en un solo lugar.</p></div>
-        <div class="date-chip"><span aria-hidden="true">◷</span> {{ fecha }}</div>
-      </div>
-
-      <section class="welcome-card" aria-label="Bienvenida">
-        <div class="welcome-content">
-          <span class="welcome-kicker"><span></span> TU ESPACIO DE TRABAJO</span>
-          <h2>Bienvenido a <em>Aula.</em></h2>
-          <p>Gestiona, organiza y acompaña el aprendizaje desde una plataforma diseñada para tu comunidad educativa.</p>
-          <span class="welcome-note">Un nuevo comienzo para la gestión escolar <span aria-hidden="true">↗</span></span>
-        </div>
-        <div class="welcome-art" aria-hidden="true">
-          <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
-          <div class="art-tile">
-            <svg viewBox="0 0 120 120" fill="none"><path d="m22 47 38-22 38 22-38 22-38-22Z" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><path d="M36 57v25c13 11 35 11 48 0V57M98 47v31" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>
-          </div>
-        </div>
-      </section>
-
-      <div class="section-heading"><div><p class="eyebrow">EN CIFRAS</p><h2>Resumen institucional</h2></div><span class="sample-pill">Datos de ejemplo</span></div>
-      <section class="metric-grid" aria-label="Indicadores de demostración">
-        @for (metric of metrics; track metric.label) {
-          <article class="metric-card">
-            <div class="metric-icon" [class]="'metric-icon metric-' + metric.color">{{ metric.icon }}</div>
-            <p>{{ metric.label }}</p><strong>{{ metric.value }}</strong><small>{{ metric.detail }}</small>
-          </article>
-        }
-      </section>
-
-      <div class="insights-grid">
-        <section class="panel attendance-panel">
-          <div class="panel-heading"><div><p class="eyebrow">SEGUIMIENTO</p><h3>Asistencia de hoy</h3></div><span class="panel-meta">Vista general</span></div>
-          <div class="attendance-body">
-            <div class="attendance-chart"><div class="chart-center"><strong>76%</strong><span>Asistencia</span></div></div>
-            <div class="attendance-legend"><div><i class="legend-dot green-dot"></i> Presentes <strong>76%</strong></div><div><i class="legend-dot gold-dot"></i> Tardanzas <strong>12%</strong></div><div><i class="legend-dot rose-dot"></i> Faltas <strong>8%</strong></div><div><i class="legend-dot grey-dot"></i> Justificados <strong>4%</strong></div></div>
-          </div>
-          <p class="panel-footnote">Indicadores ilustrativos, aún no vinculados a la base de datos.</p>
-        </section>
-        <section class="panel activity-panel">
-          <div class="panel-heading"><div><p class="eyebrow">MOVIMIENTOS</p><h3>Actividad reciente</h3></div><span class="panel-meta">Ejemplo</span></div>
-          <div class="activity-list">
-            @for (activity of recentActivity; track activity.action) {
-              <div class="activity-item"><span class="activity-avatar" [class]="'activity-avatar activity-' + activity.tone">{{ activity.initial }}</span><div><strong>{{ activity.action }}</strong><small>{{ activity.detail }}</small></div><time>{{ activity.time }}</time></div>
-            }
-          </div>
-          <p class="panel-footnote">Los registros reales aparecerán al conectar la API.</p>
-        </section>
-      </div>
-
-      <div class="section-heading quick-title"><div><p class="eyebrow">ORGANIZACIÓN</p><h2>Próximos módulos</h2></div><span class="sample-pill">Navegación en el siguiente commit</span></div>
-      <section class="quick-grid" aria-label="Módulos pendientes de navegación">
-        @for (link of quickLinks; track link.label) {
-          <article class="quick-card"><span class="quick-icon">{{ link.icon }}</span><div><strong>{{ link.label }}</strong><small>{{ link.caption }}</small></div><span class="quick-arrow">↗</span></article>
-        }
-      </section>
-      <footer class="page-footer">Aula · Sistema de Gestión Escolar <span>Frontend Angular · Prototipo visual</span></footer>
-    </main>
+    <router-outlet></router-outlet>
   </div>
 </div>
