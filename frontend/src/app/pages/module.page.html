@@ -1,0 +1,90 @@
+<main class="dashboard module-crud">
+  <div class="page-heading">
+    <div><p class="eyebrow">GESTIÓN ESCOLAR / MÓDULOS</p><h1>{{ cfg.title }}</h1><p class="page-subtitle">{{ cfg.description }}</p></div>
+    @if (canWrite()) { <button class="primary-action" type="button" (click)="openNew()">+ Nuevo registro</button> }
+  </div>
+  <section class="module-panel">
+    <div class="crud-toolbar">
+      <div><strong>Registros</strong><span>{{ filtered().length }} encontrados</span></div>
+      <div class="toolbar-actions">
+        <input type="search" placeholder="Buscar en esta tabla" aria-label="Buscar registros" [ngModel]="search()" (ngModelChange)="search.set($event)" />
+        <button type="button" (click)="load()">Actualizar</button>
+      </div>
+    </div>
+    @if (loading()) { <p class="crud-status" role="status">Cargando registros del servidor...</p> }
+    @if (!loading() && filtered().length === 0) { <p class="crud-status">No hay registros para mostrar.</p> }
+    @if (message()) { <p class="crud-message" role="status">{{ message() }}</p> }
+    @if (error() && !editorOpen()) { <p class="crud-error" role="alert">{{ error() }}</p> }
+    <div class="table-scroll">
+      <table class="crud-table">
+        <thead><tr><th>ID</th>@for (col of cfg.columns; track col) { <th>{{ titleForColumn(col) }}</th> }@if (canWrite()) { <th>Acciones</th> }</tr></thead>
+        <tbody>
+          @for (row of filtered(); track row.id) {
+            <tr>
+              <td>#{{ row.id }}</td>
+              @for (col of cfg.columns; track col) { <td>{{ display(row[col]) }}</td> }
+              @if (canWrite()) {
+                <td class="row-actions">
+                  @if (canEdit()) { <button type="button" (click)="openEdit(row)">Editar</button> }
+                  <button type="button" class="danger-link" (click)="remove(row)">Eliminar</button>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+  @if (editorOpen()) {
+    <div class="crud-modal-overlay" role="presentation" (click)="cancelEdit()">
+      <section class="crud-modal" role="dialog" aria-modal="true" [attr.aria-label]="editingId() ? 'Editar ' + cfg.title : 'Nuevo registro en ' + cfg.title" (click)="$event.stopPropagation()">
+        <div class="crud-modal-title">
+          <div><p class="eyebrow">{{ editingId() ? 'EDITAR REGISTRO' : 'CREAR REGISTRO' }}</p><h2>{{ cfg.title }}</h2></div>
+          <button type="button" aria-label="Cerrar formulario" (click)="cancelEdit()">×</button>
+        </div>
+        <form (ngSubmit)="save()">
+          <div class="crud-form-grid">
+            @for (field of cfg.fields; track field.key) {
+              <label class="crud-field" [class.wide-field]="field.kind === 'textarea'">
+                <span>{{ field.label }} @if (field.required) { * }</span>
+                @switch (field.kind) {
+                  @case ('textarea') {
+                    <textarea [name]="field.key" [(ngModel)]="form[field.key]" rows="3"></textarea>
+                  }
+                  @case ('select') {
+                    <select [name]="field.key" [(ngModel)]="form[field.key]" [required]="field.required ?? false">
+                      <option value="">Seleccionar...</option>
+                      @for (opt of field.choices ?? []; track opt) { <option [value]="opt">{{ opt }}</option> }
+                    </select>
+                  }
+                  @case ('relation') {
+                    @if (optionsFor(field).length > 0) {
+                      <select [name]="field.key" [(ngModel)]="form[field.key]" [required]="field.required ?? false">
+                        <option value="">Seleccionar...</option>
+                        @for (opt of optionsFor(field); track opt.id) { <option [value]="opt.id">{{ display(opt) }}</option> }
+                      </select>
+                    } @else {
+                      <input type="number" min="1" [name]="field.key" [(ngModel)]="form[field.key]" [required]="field.required ?? false" placeholder="ID del registro" />
+                    }
+                  }
+                  @case ('checkbox') {
+                    <span class="crud-check"><input type="checkbox" [name]="field.key" [(ngModel)]="form[field.key]" /> Sí</span>
+                  }
+                  @default {
+                    <input [type]="field.kind" [name]="field.key" [(ngModel)]="form[field.key]" [required]="field.required ?? false" [attr.step]="field.kind === 'number' ? 'any' : null" />
+                  }
+                }
+              </label>
+            }
+          </div>
+          @if (error()) { <p class="crud-error" role="alert">{{ error() }}</p> }
+          <div class="crud-modal-actions">
+            <button type="button" class="secondary-action" (click)="cancelEdit()">Cancelar</button>
+            <button type="submit" class="primary-action" [disabled]="saving()">{{ saving() ? 'Guardando...' : 'Guardar registro' }}</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  }
+  <footer class="page-footer">Aula · Sistema de Gestión Escolar <span>Datos de Spring Boot · {{ cfg.endpoint }}</span></footer>
+</main>
