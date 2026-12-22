@@ -24,7 +24,7 @@
   </section>
 
   <section class="login-form-side" aria-label="Acceso a la plataforma">
-    <div class="login-top-link"><a routerLink="/dashboard">← Volver al panel de demostración</a></div>
+    <div class="login-top-link"><span>Acceso institucional seguro</span></div>
     <div class="login-form-wrap">
       <span class="login-welcome-icon" aria-hidden="true">✦</span>
       <p class="login-overline">BIENVENIDO DE NUEVO</p>
@@ -33,7 +33,7 @@
 
       <div class="login-preview-notice" role="note">
         <span aria-hidden="true">ⓘ</span>
-        <span><strong>Vista preliminar.</strong> Este formulario aún no está conectado a Spring Boot. No introduzcas contraseñas reales durante esta prueba.</span>
+        <span><strong>Inicio de sesión institucional.</strong> Utiliza una cuenta registrada en el Sistema Escolar. Tu sesión se cerrará al cerrar esta pestaña.</span>
       </div>
 
       <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
@@ -65,13 +65,13 @@
           }
         </div>
 
-        <button type="submit" class="login-submit">Comprobar formulario <span aria-hidden="true">→</span></button>
+        <button type="submit" class="login-submit" [disabled]="busy()">{{ busy() ? 'Comprobando credenciales…' : 'Iniciar sesión' }} <span aria-hidden="true">→</span></button>
 
-        @if (previewFeedback()) {
-          <p class="login-success" role="status">Formulario válido. La autenticación real con JWT se habilitará en el próximo commit.</p>
+        @if (errorMessage()) {
+          <p class="login-api-error" role="alert">{{ errorMessage() }}</p>
         }
       </form>
-      <p class="login-demo-note">¿Solo quieres explorar la interfaz? <a routerLink="/dashboard">Abrir panel de demostración</a></p>
+      <p class="login-demo-note">¿No tienes cuenta? Solicita tus credenciales al administrador de tu institución.</p>
     </div>
     <p class="login-form-foot">© {{ year }} Aula. Interfaz académica en desarrollo.</p>
   </section>

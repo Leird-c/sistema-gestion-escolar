@@ -45,3 +45,7 @@
 .login-layout a:focus-visible,.login-layout button:focus-visible{outline:3px solid #a1d59e;outline-offset:3px}
 @media(max-width:950px){.login-layout{grid-template-columns:minmax(260px,40%) 1fr}.login-showcase{padding:28px}.login-form-side{padding:28px}.login-showcase h1{font-size:36px}.login-illustration{height:135px}.ill-card{padding:13px}}
 @media(max-width:700px){.login-layout{display:block}.login-showcase{min-height:unset;padding:24px}.login-showcase-main,.login-showcase-foot{display:none}.login-form-side{min-height:calc(100vh - 90px);padding:22px}.login-form-wrap{padding:30px 0}.login-form-wrap h2{font-size:29px}.login-brand-text{font-size:29px}}
+
+.login-top-link span{color:#638273;font-size:12px}
+.login-submit:disabled{opacity:.68;cursor:wait}
+.login-api-error{background:#fff2f1;border:1px solid #efc5c2;color:#9b3536;border-radius:9px;padding:11px 13px;font-size:12px;line-height:1.5;margin-top:14px}

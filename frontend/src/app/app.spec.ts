@@ -1,4 +1,6 @@
 import { TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
+import { AuthService } from './core/auth.service';
 import { provideRouter, Router } from '@angular/router';
 import { App } from './app';
 import { routes } from './app.routes';
@@ -7,7 +9,13 @@ describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter(routes)]
+      providers: [
+        provideRouter(routes),
+        { provide: AuthService, useValue: {
+          session: signal({ token: 'test', nombre: 'Usuario de prueba', rol: 'ADMIN' }),
+          isAuthenticated: () => true, logout: () => undefined
+        }}
+      ]
     }).compileComponents();
   });
 
