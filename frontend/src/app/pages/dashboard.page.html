@@ -1,0 +1,36 @@
+<main class="dashboard">
+  <div class="page-heading">
+    <div><p class="eyebrow">ADMINISTRACIÓN ACADÉMICA</p><h1>Panel general</h1><p class="page-subtitle">Información institucional desde el servidor.</p></div>
+    <div class="date-chip"><span aria-hidden="true">◷</span> {{ fecha }}</div>
+  </div>
+  <section class="welcome-card" aria-label="Bienvenida">
+    <div class="welcome-content">
+      <span class="welcome-kicker"><span></span> TU ESPACIO DE TRABAJO</span>
+      <h2>Bienvenido a <em>Aula.</em></h2>
+      <p>Hola, {{ auth.session()?.nombre }}. Consulta y administra la información académica de tu institución.</p>
+      <span class="welcome-note">Perfil: {{ auth.session()?.rol }}</span>
+    </div>
+    <div class="welcome-art" aria-hidden="true">
+      <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+      <div class="art-tile"><svg viewBox="0 0 120 120" fill="none"><path d="m22 47 38-22 38 22-38 22-38-22Z" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><path d="M36 57v25c13 11 35 11 48 0V57M98 47v31" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg></div>
+    </div>
+  </section>
+  <div class="section-heading"><div><p class="eyebrow">EN CIFRAS</p><h2>Resumen institucional</h2></div><span class="sample-pill">Datos de PostgreSQL</span></div>
+  @if (loading()) { <p role="status">Cargando indicadores...</p> }
+  @if (error()) { <p role="alert" class="api-error">{{ error() }} <button type="button" (click)="cargarResumen()">Reintentar</button></p> }
+  <section class="metric-grid" aria-label="Indicadores institucionales">
+    @for (metric of metrics(); track metric.label) {
+      <article class="metric-card">
+        <div [class]="'metric-icon metric-' + metric.color">{{ metric.icon }}</div>
+        <p>{{ metric.label }}</p><strong>{{ metric.value ?? '—' }}</strong><small>{{ metric.detail }}</small>
+      </article>
+    }
+  </section>
+  <div class="section-heading quick-title"><div><p class="eyebrow">ORGANIZACIÓN</p><h2>Accesos rápidos</h2></div></div>
+  <section class="quick-grid" aria-label="Accesos directos a los módulos">
+    @for (link of quickLinks; track link.label) {
+      <a class="quick-card" [routerLink]="link.path"><span class="quick-icon">{{ link.icon }}</span><div><strong>{{ link.label }}</strong><small>{{ link.caption }}</small></div><span class="quick-arrow">↗</span></a>
+    }
+  </section>
+  <footer class="page-footer">Aula · Sistema de Gestión Escolar <span>Información desde /api/dashboard/resumen</span></footer>
+</main>
