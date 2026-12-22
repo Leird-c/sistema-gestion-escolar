@@ -4,6 +4,9 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { filter, map } from 'rxjs';
 import { AuthService } from './core/auth.service';
 
+interface NavItem { label: string; icon: string; path: string; roles?: readonly string[] }
+interface NavGroup { title: string; items: NavItem[] }
+
 @Component({
   selector: 'app-root',
   imports: [RouterLink, RouterLinkActive, RouterOutlet],
@@ -15,7 +18,7 @@ export class App {
   readonly auth = inject(AuthService);
   readonly sidebarOpen = signal(false);
 
-  readonly navigationGroups = [
+  readonly navigationGroups: NavGroup[] = [
     { title: 'GENERAL', items: [
       { label: 'Panel general', icon: '▦', path: '/dashboard' }
     ] },
@@ -23,13 +26,13 @@ export class App {
       { label: 'Estudiantes', icon: '◉', path: '/estudiantes' },
       { label: 'Grupos', icon: '▤', path: '/grupos' },
       { label: 'Materias', icon: '◇', path: '/materias' },
-      { label: 'Asignaciones', icon: '⇄', path: '/asignaciones' },
+      { label: 'Asignaciones', icon: '⇄', path: '/asignaciones', roles: ['ADMIN', 'DOCENTE'] },
       { label: 'Asistencias', icon: '◷', path: '/asistencias' },
       { label: 'Calificaciones', icon: '▥', path: '/calificaciones' },
-      { label: 'Horarios', icon: '▧', path: '/horarios' }
+      { label: 'Horarios', icon: '▧', path: '/horarios', roles: ['ADMIN', 'DOCENTE'] }
     ] },
     { title: 'ADMINISTRACIÓN', items: [
-      { label: 'Usuarios', icon: '♙', path: '/usuarios' },
+      { label: 'Usuarios', icon: '♙', path: '/usuarios', roles: ['ADMIN'] },
       { label: 'Talleres', icon: '✧', path: '/talleres' },
       { label: 'Incidencias', icon: '!', path: '/incidencias' }
     ] }
@@ -44,7 +47,6 @@ export class App {
   );
 
   readonly isLoginPage = computed(() => this.currentUrl().split(/[?#]/)[0] === '/login');
-
   readonly currentPage = computed(() => {
     const path = this.currentUrl().split(/[?#]/)[0];
     for (const group of this.navigationGroups) {
@@ -53,14 +55,15 @@ export class App {
     }
     return 'Panel general';
   });
-
   readonly userInitials = computed(() => {
     const name = this.auth.session()?.nombre?.trim() ?? '';
     return name ? name.split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase() : 'AU';
   });
 
+  canSee(roles?: readonly string[]): boolean {
+    return !roles || roles.includes(this.auth.session()?.rol ?? '');
+  }
   logout(): void { this.closeSidebar(); this.auth.logout(); }
-
   toggleSidebar(): void { this.sidebarOpen.update(value => !value); }
   closeSidebar(): void { this.sidebarOpen.set(false); }
 }

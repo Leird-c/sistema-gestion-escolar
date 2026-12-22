@@ -4,3 +4,5 @@
 .login-link:hover{background:#dcedd9}
 .login-link:focus-visible{outline:3px solid #8ebe97;outline-offset:3px}
 @media(max-width:650px){.login-link{padding:8px 10px;font-size:10px}}
+
+.api-error{color:#a32929;background:#fff3f0;border:1px solid #f1d1c8;padding:12px 15px;border-radius:10px;font-size:13px;margin:12px 0}.api-error button{margin-left:12px;color:#1b5f41;background:white;border:1px solid #cbdccc;border-radius:6px;padding:5px 10px;cursor:pointer}

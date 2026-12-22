@@ -1,34 +1,63 @@
-import { Component } from '@angular/core';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { AuthService } from '../core/auth.service';
+
+interface DashboardResumen {
+  totalEstudiantes: number;
+  totalDocentes: number;
+  totalGrupos: number;
+  totalMaterias: number;
+  totalTalleres: number;
+  totalIncidencias: number;
+}
 
 @Component({
   selector: 'app-dashboard-page',
   imports: [RouterLink],
   templateUrl: './dashboard.page.html'
 })
-export class DashboardPage {
+export class DashboardPage implements OnInit {
+  private readonly http = inject(HttpClient);
+  readonly auth = inject(AuthService);
+  readonly resumen = signal<DashboardResumen | null>(null);
+  readonly loading = signal(true);
+  readonly error = signal('');
   readonly fecha = new Intl.DateTimeFormat('es-PE', {
     day: 'numeric', month: 'long', year: 'numeric'
   }).format(new Date());
 
-  // Datos ilustrativos hasta conectar el dashboard a Spring Boot.
-  readonly metrics = [
-    { label: 'Estudiantes', value: '128', icon: '◉', color: 'green', detail: 'Matrículas activas' },
-    { label: 'Docentes', value: '14', icon: '♙', color: 'blue', detail: 'Personal académico' },
-    { label: 'Grupos', value: '8', icon: '▤', color: 'gold', detail: 'Secciones registradas' },
-    { label: 'Materias', value: '12', icon: '◇', color: 'rose', detail: 'Asignaturas activas' }
-  ];
-
-  readonly recentActivity = [
-    { initial: 'M', action: 'Registro de asistencia', detail: 'Matemática · 5.º A', time: '08:15', tone: 'green' },
-    { initial: 'J', action: 'Nueva calificación', detail: 'Comunicación · 4.º B', time: '09:20', tone: 'blue' },
-    { initial: 'A', action: 'Estudiante matriculado', detail: 'Sección 3.º A', time: '10:05', tone: 'gold' }
-  ];
+  readonly metrics = computed(() => {
+    const r = this.resumen();
+    return [
+      { label: 'Estudiantes', value: r?.totalEstudiantes, icon: '◉', color: 'green', detail: 'Registrados' },
+      { label: 'Docentes', value: r?.totalDocentes, icon: '♙', color: 'blue', detail: 'Personal académico' },
+      { label: 'Grupos', value: r?.totalGrupos, icon: '▤', color: 'gold', detail: 'Secciones' },
+      { label: 'Materias', value: r?.totalMaterias, icon: '◇', color: 'rose', detail: 'Asignaturas' },
+      { label: 'Talleres', value: r?.totalTalleres, icon: '✧', color: 'green', detail: 'Actividades' },
+      { label: 'Incidencias', value: r?.totalIncidencias, icon: '!', color: 'gold', detail: 'Registros' }
+    ];
+  });
 
   readonly quickLinks = [
     { label: 'Estudiantes', caption: 'Matrículas y datos', icon: '◉', path: '/estudiantes' },
     { label: 'Asistencias', caption: 'Control diario', icon: '◷', path: '/asistencias' },
     { label: 'Calificaciones', caption: 'Notas por bimestre', icon: '▥', path: '/calificaciones' },
-    { label: 'Horarios', caption: 'Organización de clases', icon: '▧', path: '/horarios' }
+    { label: 'Grupos', caption: 'Organización escolar', icon: '▤', path: '/grupos' }
   ];
+
+  ngOnInit(): void { this.cargarResumen(); }
+  cargarResumen(): void {
+    this.loading.set(true);
+    this.error.set('');
+    this.http.get<DashboardResumen>('/api/dashboard/resumen').subscribe({
+      next: data => { this.resumen.set(data); this.loading.set(false); },
+      error: (error: HttpErrorResponse) => {
+        this.loading.set(false);
+        this.error.set(error.status === 0
+          ? 'No se pudo conectar con Spring Boot.'
+          : 'No se pudo cargar el resumen institucional.');
+      }
+    });
+  }
 }
