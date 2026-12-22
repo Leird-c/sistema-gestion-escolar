@@ -5,3 +5,11 @@ backend/.project
 frontend/node_modules/
 frontend/dist/
 *.log
+
+# Archivos locales de editores y compilación
+.vscode/
+target/
+
+# Secretos locales (no versionar credenciales reales)
+.env
+.env.*
