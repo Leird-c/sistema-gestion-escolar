@@ -39,8 +39,10 @@ public class SecurityConfig {
             .cors(Customizer.withDefaults())
             .csrf(AbstractHttpConfigurer::disable)
             .authorizeHttpRequests(auth -> auth
-                // Rutas públicas (Login y Registro)
-                .requestMatchers("/api/auth/**").permitAll()
+                // El inicio de sesión es público; crear cuentas requiere ADMIN.
+                // No se concede acceso público al resto de /api/auth/**.
+                .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/auth/registro").hasRole("ADMIN")
+                .requestMatchers("/api/auth/login").permitAll()
                 .requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/**").permitAll()
 
                 // Gestión administrativa exclusiva para ADMIN

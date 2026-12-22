@@ -1,25 +1,28 @@
-# Inicio de sesión (Angular + Spring Boot)
+# Autenticación y permisos de Aula
 
-Este commit implementa el login real contra `POST /api/auth/login`.
-El backend responde con `{token, id, nombre, email, rol}`. No se incluyen credenciales de ejemplo.
+## Inicio de sesión
+
+- Angular envía `POST /api/auth/login` con `{ "email": "...", "password": "..." }`.
+- Spring Boot devuelve `{ token, id, nombre, email, rol }`.
+- El frontend guarda la sesión en `sessionStorage`, comprueba la caducidad del token y adjunta `Authorization: Bearer ...` a solicitudes `/api/**`.
+- Las rutas del panel requieren sesión activa; algunas también tienen restricciones por rol en Angular.
+- El backend debe ser la autoridad final sobre qué acciones permite a cada usuario.
 
 ## Ejecución local
 
-1. Inicia PostgreSQL y el backend Spring Boot (habitualmente `localhost:8080`).
-2. Desde `frontend`, ejecuta `npm install` si es necesario y luego `npm start`.
-3. Abre `http://localhost:4200/login` e inicia sesión con una cuenta **existente**.
+1. Iniciar PostgreSQL y Spring Boot, normalmente en `http://localhost:8080`.
+2. Ejecutar `npm ci && npm start` en `frontend/`.
+3. Abrir `http://localhost:4200/login`.
 
-`npm start` usa `proxy.conf.json` para reenviar `/api/**` al backend. No hace falta agregar
-`localhost:4200` al CORS del backend mientras se use este proxy local.
+`npm start` utiliza el proxy `frontend/proxy.conf.json` para `/api/**`, sin cambiar el CORS del backend.
 
-## Seguridad y límites
+## Registro de usuarios
 
-- Los tokens JWT se guardan en `sessionStorage` (solo esta pestaña), no las contraseñas.
-- Un guard exige sesión para entrar a dashboard y a los módulos.
-- Un interceptor añade `Authorization: Bearer ...` únicamente a las solicitudes `/api/**`.
-- Los roles y permisos **siempre** deben comprobarse también desde Spring Security.
-- El navegador puede leer `sessionStorage`; para producción se recomienda revisar la
-  estrategia de sesión, XSS, HTTPS y la configuración del servidor.
-- El endpoint de registro del backend aún requiere una revisión de seguridad, ya que
-  actualmente es público. Este commit no modifica el backend.
-- No se implementa aún el control visual fino por roles ni los CRUD de los módulos.
+El ajuste de seguridad del backend restringe `POST /api/auth/registro` a `ADMIN`. El inicio de sesión sigue siendo público. Para la primera cuenta administrativa debe utilizarse un procedimiento de inicialización de base de datos controlado por el equipo, no un registro público con selección arbitraria del rol.
+
+## Limitaciones de seguridad
+
+- El JWT en `sessionStorage` es accesible desde JavaScript; revisar protección ante XSS y HTTPS antes de producción.
+- Las reglas de interfaz no impiden llamadas directas a la API.
+- Las consultas de estudiantes, notas, asistencias e incidencias requieren comprobar en el backend que un PADRE solo pueda consultar los datos de sus propios hijos.
+- Cambiar cualquier secreto que haya aparecido en el historial público de Git.
